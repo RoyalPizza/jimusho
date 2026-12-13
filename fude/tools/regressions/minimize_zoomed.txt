@@ -1,0 +1,5 @@
+# Minimizing after rotating and zooming left a zero-width canvas picture to draw into.
+key R ctrl
+wheel 736 535 1 ctrl
+down 1081 16
+up 1081 16

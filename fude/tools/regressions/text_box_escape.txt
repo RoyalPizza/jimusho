@@ -1,0 +1,7 @@
+# Escape while still dragging out a new text box left the drag on the deleted box.
+key T
+down 304 429
+key escape
+down 439 57
+up 439 57
+move 500 500
