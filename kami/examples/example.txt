@@ -1,0 +1,16 @@
+Kami plain text example
+=======================
+
+This is a plain text file. Kami opens it as plain text, so the formatting
+buttons are greyed out: a .txt file can only hold words.
+
+Things to try:
+- Type anywhere, then save with Ctrl+S. The encoding and line endings
+  are kept as the file had them.
+- Find and replace with Ctrl+H.
+- Zoom with Ctrl+Plus and Ctrl+Minus.
+- Save as RTF (Ctrl+Shift+S) and every formatting button comes back.
+
+Unicode works too: 紙 (paper), 筆 (brush), 算盤 (abacus), café, naïve, 😀.
+
+	A line that starts with a tab.
