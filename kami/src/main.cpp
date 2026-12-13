@@ -2,9 +2,10 @@
 //
 // kami.exe [file]                  opens Kami, with the document if one is given.
 // kami.exe --screenshot out.png    draws one frame into out.png and exits, without showing the
-//     window. With it: --open FILE opens a document, --size WxH sets the window size, --demo
-//     types a sample letter, --menu N opens menu N (0 File ... 4 View, 5 line spacing,
-//     6 alignment, 7 styles), --dialog NAME opens a dialog (paragraph, link, discard),
+//     window. With it: --open FILE opens a document, --size WxH sets the window size, --light
+//     shows the white page, --demo types a sample letter, --menu N opens menu N (0 File ... 4
+//     View, 5 line spacing, 6 alignment, 7 styles), --dialog NAME opens a dialog (paragraph, link,
+//     discard),
 //     --find TEXT opens the find bar, --input FILE replays mouse and key events from FILE
 //     first (one per line: move X Y, down X Y, up X Y, drag X1 Y1 X2 Y2, wheel X Y N, key NAME,
 //     char TEXT; mouse and key lines may end with right, middle, double, shift, ctrl, alt),
@@ -37,6 +38,7 @@ struct Options
     int width = WINDOW_WIDTH;
     int height = WINDOW_HEIGHT;
     bool demo = false;
+    bool light = false; // the white page instead of the dark one
     int menu = -1;
     std::string dialog;
     std::string find;
@@ -127,6 +129,7 @@ int main()
     app_init(app);
     Ui ui;
     ui_init(ui, app);
+    app.view.dark = !options.light;
     if (!options.file.empty())
     {
         app_open_path(app, options.file, true);
@@ -182,6 +185,10 @@ static bool parse_options(const std::vector<std::string>& args, Options& options
             {
                 return false;
             }
+        }
+        else if (arg == "--light")
+        {
+            options.light = true;
         }
         else if (arg == "--demo")
         {
@@ -255,6 +262,7 @@ static void draw_frame(Ui& ui, App& app)
 static bool take_screenshot(Ui& ui, App& app, const Options& options)
 {
     ui_layout(ui, app);
+    app.view.dark = !options.light;
     if (options.demo)
     {
         type_demo(app);
@@ -566,6 +574,9 @@ static void check_app(const App& app)
 // A sample letter with every kind of formatting, for screenshots.
 static void type_demo(App& app)
 {
+    // The letter shows off colours and alignment: rich text, unspaced to start with.
+    app.kind = FileKind::RTF;
+    document_init(app.document, CharFormat{});
     app_run_command(app, Command::STYLE_HEADING_1);
     editor_insert_text(app, "A letter from Kami\n", false);
     app_run_command(app, Command::SPACE_AFTER);

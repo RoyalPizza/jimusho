@@ -1,6 +1,7 @@
 #pragma once
 
 #include "app.hpp"
+#include "theme.hpp"
 
 // The page on screen (docs/design.md, section 6.2): paragraphs laid out when they're shown (or
 // the caret needs them) and cached by version, positions of paragraphs (estimated for those not
@@ -22,6 +23,9 @@ void view_update(View& view, const Document& document, bool wrap_to_window, floa
 
 // Releases every layout (closing, or a new document).
 void view_clear(View& view);
+
+// The page's colours: light or dark (view.dark).
+const PagePalette& view_palette(const View& view);
 
 // Releases the pictures' handles (a new document).
 void view_forget_pictures(View& view);

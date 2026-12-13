@@ -13,9 +13,6 @@ constexpr float MIN_FONT_SIZE = 1.0f;
 constexpr float MAX_FONT_SIZE = 1638.0f;
 
 // Style looks (docs/design.md, section 10.2).
-constexpr uint32_t HEADING_COLOR = 0xFF6E1E3A; // dark plum
-constexpr uint32_t QUOTE_COLOR = 0xFF5A5A5A;
-constexpr uint32_t RAW_COLOR = 0xFF808080;
 constexpr float QUOTE_INDENT_POINTS = 18.0f;
 constexpr const char* CODE_FONT = "Consolas";
 
@@ -29,14 +26,16 @@ struct StyleLook
     float space_after;
 };
 
+// Colours stay automatic: the view gives each style its colour when drawing, from the page's
+// palette, so they never go into files.
 static const StyleLook STYLE_LOOKS[] = {
     { Style::NORMAL, 11.0f, false, COLOR_AUTOMATIC, 0.0f, 0.0f },
-    { Style::HEADING_1, 20.0f, true, HEADING_COLOR, 12.0f, 6.0f },
-    { Style::HEADING_2, 16.0f, true, HEADING_COLOR, 10.0f, 4.0f },
-    { Style::HEADING_3, 13.0f, true, HEADING_COLOR, 8.0f, 4.0f },
-    { Style::QUOTE, 11.0f, false, QUOTE_COLOR, 0.0f, 0.0f },
+    { Style::HEADING_1, 20.0f, true, COLOR_AUTOMATIC, 12.0f, 6.0f },
+    { Style::HEADING_2, 16.0f, true, COLOR_AUTOMATIC, 10.0f, 4.0f },
+    { Style::HEADING_3, 13.0f, true, COLOR_AUTOMATIC, 8.0f, 4.0f },
+    { Style::QUOTE, 11.0f, false, COLOR_AUTOMATIC, 0.0f, 0.0f },
     { Style::CODE, 10.0f, false, COLOR_AUTOMATIC, 0.0f, 0.0f },
-    { Style::RAW, 10.0f, false, RAW_COLOR, 0.0f, 0.0f },
+    { Style::RAW, 10.0f, false, COLOR_AUTOMATIC, 0.0f, 0.0f },
 };
 
 static const std::vector<float> FONT_SIZES = { 8,  9,  10, 11, 12, 14, 16, 18,
@@ -72,10 +71,10 @@ static bool equal_letters(char a, char b, bool match_case);
 static bool matches_at(const std::string& text, size_t offset, const std::string& needle,
                        bool match_case);
 
-void document_init(Document& document, const CharFormat& format)
+void document_init(Document& document, const CharFormat& format, const ParaFormat& paragraph)
 {
     Fragment content;
-    content.paragraphs.push_back(make_paragraph(ParaFormat{}, format));
+    content.paragraphs.push_back(make_paragraph(paragraph, format));
     document_set(document, content);
 }
 

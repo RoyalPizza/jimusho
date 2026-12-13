@@ -188,8 +188,9 @@ struct Document
     uint64_t splice_log = 1;
 };
 
-// An empty document: one empty paragraph in format.
-void document_init(Document& document, const CharFormat& format);
+// An empty document: one empty paragraph in format (and paragraph format).
+void document_init(Document& document, const CharFormat& format,
+                   const ParaFormat& paragraph = ParaFormat{});
 
 // Replaces everything with a file's paragraphs and pictures and forgets the undo history.
 void document_set(Document& document, Fragment& content);

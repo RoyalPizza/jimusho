@@ -263,6 +263,9 @@ void app_run_command(App& app, Command command)
             app.wrap_to_window = !app.wrap_to_window;
             app.view.scroll_x = 0.0f;
             return;
+        case Command::DARK_PAGE:
+            app.view.dark = !app.view.dark;
+            return;
     }
 }
 
@@ -330,6 +333,7 @@ bool app_command_enabled(const App& app, Command command)
         case Command::ZOOM_OUT:
         case Command::ZOOM_RESET:
         case Command::WRAP_TO_WINDOW:
+        case Command::DARK_PAGE:
             return true;
     }
     return true;
@@ -387,6 +391,8 @@ bool app_command_checked(const App& app, Command command)
             return paragraph.space_after > 0.0f;
         case Command::WRAP_TO_WINDOW:
             return app.wrap_to_window;
+        case Command::DARK_PAGE:
+            return app.view.dark;
         case Command::NEW:
         case Command::OPEN:
         case Command::SAVE:
@@ -579,6 +585,7 @@ bool app_kind_allows(const App& app, Command command)
         case Command::ZOOM_OUT:
         case Command::ZOOM_RESET:
         case Command::WRAP_TO_WINDOW:
+        case Command::DARK_PAGE:
             return true;
     }
     return true;
@@ -904,9 +911,13 @@ static void new_document(App& app)
 {
     view_clear(app.view);
     view_forget_pictures(app.view);
-    document_init(app.document, CharFormat{});
+    // Spaced like a Markdown file Kami opens, so it looks the same after saving.
+    ParaFormat spaced;
+    spaced.space_after = MARKDOWN_BLOCK_SPACE;
+    document_init(app.document, CharFormat{}, spaced);
     app.path.clear();
-    app.kind = FileKind::RTF;
+    // New documents are Markdown, the owner's usual format; Save As picks another.
+    app.kind = FileKind::MARKDOWN;
     app.text_info = TextInfo{};
     app.plain_text_confirmed = false;
     after_new_document(app);

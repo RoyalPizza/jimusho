@@ -421,3 +421,22 @@ All of 10.1-10.6 is in. Differences and findings:
 - Not tried by hand: real Ctrl+click on links, Insert > Picture's dialog, pasting a screenshot
   or a picture from Word or a browser, dragging a picture's handle with a real mouse, opening
   Kami's RTF with pictures and links in WordPad and Word.
+
+### 10.8 Dark page (the default)
+
+- **The page is dark by default** (owner, 2026-12-13); **View > Dark page** turns it white for
+  this run (nothing is remembered between runs; `--light` for test screenshots). The dark
+  page: a sheet a shade deeper than the window, Matsuri's warm white text, vermilion headings,
+  a dark band behind code (`PAGE_DARK` in `theme.hpp`; `PAGE_LIGHT` is the white page).
+- Styles no longer write colours into the text: headings, quotes and raw Markdown are drawn in
+  the palette's colours, and "automatic" text in its text colour, so neither page's look goes
+  into files.
+- Colours someone chose (RTF) stay theirs. On the dark page, those too dark to read are drawn
+  halfway to white, and text on a highlight stays dark; files keep the real colours.
+
+### 10.9 New documents are Markdown
+
+The owner writes in Markdown most of the time (2026-12-13), so File > New (and starting Kami
+without a file) gives a Markdown document: the format bar offers what Markdown holds, and the
+first Save suggests `Document.md`. Save As can still pick RTF or plain text; saving as RTF
+turns everything else on.

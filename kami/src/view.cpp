@@ -1,5 +1,7 @@
 #include "view.hpp"
 
+#include "theme.hpp"
+
 #include <algorithm>
 #include <climits>
 #include <cmath>
@@ -14,10 +16,9 @@ constexpr float MIN_TEXT_WIDTH_POINTS = 36.0f;
 constexpr float PAGE_GAP = 24.0f;
 // Bullets by nesting level: • ◦ ▪.
 static const char* const BULLETS[3] = { "\xE2\x80\xA2", "\xE2\x97\xA6", "\xE2\x96\xAA" };
-constexpr uint32_t LINK_COLOR = 0xFF0563C1;
-constexpr uint32_t CODE_BACKGROUND = 0xFFEDEDED;
-constexpr uint32_t RAW_COLOR = 0xFF8A8A8A;
 constexpr const char* CODE_FONT = "Consolas";
+// On the dark page, chosen text colours darker than this (0-255) are lightened.
+constexpr int DARK_PAGE_MIN_LUMINANCE = 110;
 // A picture whose size isn't known yet (its file couldn't be read): this many points.
 constexpr float MISSING_PICTURE_WIDTH = 96.0f;
 constexpr float MISSING_PICTURE_HEIGHT = 72.0f;
@@ -37,6 +38,9 @@ static void lay_out(View& view, const Document& document, int index);
 static float paragraph_left(const View& view, const Paragraph& paragraph);
 static float space_after(const View& view, const Paragraph& paragraph);
 static int picture_handle(View& view, const Document& document, int picture);
+static uint32_t text_color(const View& view, const ParaFormat& paragraph,
+                           const CharFormat& format);
+static uint32_t packed(Color color);
 static std::string marker_text(const Document& document, int index);
 static int paragraph_at_y(const View& view, float y);
 static void sync(View& view, const Document& document);
@@ -63,12 +67,14 @@ void view_update(View& view, const Document& document, bool wrap_to_window, floa
     float text_width =
         std::max(page_width - 2.0f * SIDE_MARGIN_POINTS * ppp, MIN_TEXT_WIDTH_POINTS * ppp);
 
-    // A new scale or width invalidates every layout.
-    if (ppp != view.pixels_per_point || text_width != view.text_width)
+    // A new scale, width or page colour invalidates every layout.
+    if (ppp != view.pixels_per_point || text_width != view.text_width ||
+        view.dark != view.laid_dark)
     {
         view_clear(view);
         view.pixels_per_point = ppp;
         view.text_width = text_width;
+        view.laid_dark = view.dark;
     }
 
     // Bring the entries in step with the document, then lay out what's on screen with
@@ -157,7 +163,10 @@ int view_marker(View& view, const Document& document, int index)
     run.size = format.size * ppp;
     run.bold = format.bold;
     run.italic = false;
-    run.color = format.color;
+    CharFormat plain = format;
+    plain.link.clear();
+    plain.highlight = NO_HIGHLIGHT;
+    run.color = text_color(view, paragraph.format, plain);
     request.runs.push_back(run);
     bool number = paragraph.format.list == ListKind::NUMBER;
     request.width = std::max(BULLET_HANG_POINTS * ppp - (number ? 4.0f * ppp : 0.0f), 1.0f);
@@ -308,19 +317,11 @@ static void lay_out(View& view, const Document& document, int index)
         out.italic = format.italic;
         out.underline = format.underline || !format.link.empty();
         out.strikethrough = format.strikethrough;
-        out.color = format.color;
+        out.color = text_color(view, paragraph.format, format);
         out.highlight = format.highlight;
         if (format.code && format.highlight == NO_HIGHLIGHT)
         {
-            out.highlight = CODE_BACKGROUND;
-        }
-        if (!format.link.empty() && format.color == COLOR_AUTOMATIC)
-        {
-            out.color = LINK_COLOR;
-        }
-        if (format.raw && paragraph.format.style != Style::RAW)
-        {
-            out.color = RAW_COLOR;
+            out.highlight = packed(view_palette(view).code);
         }
         if (format.picture > 0)
         {
@@ -604,6 +605,70 @@ static float estimate_height(const View& view, const Paragraph& paragraph)
     }
     float lines = std::max(1.0f, std::ceil((float)characters / per_line)) + (float)breaks;
     return lines * line;
+}
+
+const PagePalette& view_palette(const View& view)
+{
+    return view.dark ? PAGE_DARK : PAGE_LIGHT;
+}
+
+// The colour text is drawn in: automatic text and links in the page's colours by style; on
+// the dark page, chosen colours too dark to read lightened, and text on a highlight kept dark.
+static uint32_t text_color(const View& view, const ParaFormat& paragraph, const CharFormat& format)
+{
+    const PagePalette& palette = view_palette(view);
+    if (format.color != COLOR_AUTOMATIC)
+    {
+        uint32_t color = format.color;
+        if (!palette.dark || format.highlight != NO_HIGHLIGHT)
+        {
+            return color;
+        }
+        int r = (int)((color >> 16) & 0xFF);
+        int g = (int)((color >> 8) & 0xFF);
+        int b = (int)(color & 0xFF);
+        int luminance = (r * 299 + g * 587 + b * 114) / 1000;
+        if (luminance >= DARK_PAGE_MIN_LUMINANCE)
+        {
+            return color;
+        }
+        // Halfway to white keeps the hue and reads on the dark page.
+        r += (255 - r) / 2;
+        g += (255 - g) / 2;
+        b += (255 - b) / 2;
+        return 0xFF000000u | ((uint32_t)r << 16) | ((uint32_t)g << 8) | (uint32_t)b;
+    }
+    if (format.highlight != NO_HIGHLIGHT && palette.dark)
+    {
+        return 0xFF000000; // highlights are light: dark text on them
+    }
+    if (!format.link.empty())
+    {
+        return packed(palette.link);
+    }
+    if (format.raw || paragraph.style == Style::RAW)
+    {
+        return packed(palette.raw);
+    }
+    switch (paragraph.style)
+    {
+        case Style::HEADING_1:
+        case Style::HEADING_2:
+        case Style::HEADING_3:
+            return packed(palette.heading);
+        case Style::QUOTE:
+            return packed(palette.quote);
+        case Style::NORMAL:
+        case Style::CODE:
+        case Style::RAW:
+            break;
+    }
+    return packed(palette.text);
+}
+
+static uint32_t packed(Color color)
+{
+    return 0xFF000000u | ((uint32_t)color.r << 16) | ((uint32_t)color.g << 8) | (uint32_t)color.b;
 }
 
 // The platform handle for picture table entry index, made the first time it's needed.

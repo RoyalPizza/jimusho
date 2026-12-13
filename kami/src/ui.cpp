@@ -115,6 +115,7 @@ static const MenuItem VIEW_MENU[] = {
     { "Zoom out", "Ctrl+Minus", Command::ZOOM_OUT, false },
     { "100%", "Ctrl+0", Command::ZOOM_RESET, false },
     { "Wrap to window", "", Command::WRAP_TO_WINDOW, true },
+    { "Dark page", "", Command::DARK_PAGE, false },
 };
 
 static const MenuItem ALIGN_MENU[] = {
@@ -1751,6 +1752,7 @@ static void update_cursor(Ui& ui, App& app)
 static void draw_page(Ui& ui, App& app)
 {
     View& view = app.view;
+    const PagePalette& palette = view_palette(view);
     Rect area = view.area;
     platform_fill_rect(area, COLOR_VIEWER);
     draw_shippo(area, ui.scale);
@@ -1764,7 +1766,7 @@ static void draw_page(Ui& ui, App& app)
     platform_fill_rect(make_rect(page.x + s(ui, SHADOW_OFFSET), page.y + s(ui, SHADOW_OFFSET),
                                  page.width, page.height),
                        COLOR_SHADOW);
-    platform_fill_rect(page, COLOR_PAGE);
+    platform_fill_rect(page, palette.page);
 
     Position start;
     Position end;
@@ -1790,13 +1792,13 @@ static void draw_page(Ui& ui, App& app)
             float pad = 6.0f * ppp;
             platform_fill_rect(make_rect(view.text_x - pad, band_top, view.text_width + 2.0f * pad,
                                          band_bottom - band_top),
-                               CODE_BAND);
+                               palette.code_band);
         }
         if (format.style == Style::QUOTE)
         {
             platform_fill_rect(make_rect(x - 10.0f * ppp, band_top, std::max(3.0f * ppp, 2.0f),
                                          band_bottom - band_top),
-                               COLOR_ACCENT_SOFT);
+                               palette.quote_bar);
         }
 
         // The selection behind the text, including the paragraph mark of a selected line.
@@ -1809,7 +1811,7 @@ static void draw_page(Ui& ui, App& app)
             for (const Rect& rect : rects)
             {
                 platform_fill_rect(make_rect(x + rect.x, y + rect.y, rect.width, rect.height),
-                                   COLOR_SELECTION);
+                                   palette.selection);
             }
             if (i < end.paragraph)
             {
@@ -1820,7 +1822,7 @@ static void draw_page(Ui& ui, App& app)
                         entry.layout, app.document.paragraphs[(size_t)i].text.size(), cx, cy, ch))
                 {
                     platform_fill_rect(make_rect(x + cx, y + cy, s(ui, 6.0f), ch),
-                                       COLOR_SELECTION);
+                                       palette.selection);
                 }
             }
         }
@@ -1838,8 +1840,8 @@ static void draw_page(Ui& ui, App& app)
     Rect picture;
     if (editor_selected_picture(app, picture_at) && editor_picture_rect(app, picture_at, picture))
     {
-        platform_fill_rect(picture,
-                           Color{ COLOR_SELECTION.r, COLOR_SELECTION.g, COLOR_SELECTION.b, 90 });
+        platform_fill_rect(
+            picture, Color{ palette.selection.r, palette.selection.g, palette.selection.b, 90 });
         platform_draw_round_rect(picture, 0.0f, 1.0f, COLOR_ACCENT);
         if (app.resizing)
         {
@@ -1855,7 +1857,7 @@ static void draw_page(Ui& ui, App& app)
         }
         Rect handle = editor_resize_handle(picture);
         platform_fill_rect(handle, COLOR_ACCENT);
-        platform_draw_round_rect(handle, 0.0f, 1.0f, COLOR_PAGE);
+        platform_draw_round_rect(handle, 0.0f, 1.0f, palette.page);
     }
 
     // The caret, when the document has the keyboard.
@@ -1866,7 +1868,8 @@ static void draw_page(Ui& ui, App& app)
         float ch = 0.0f;
         if (view_caret(view, app.document, app.caret, cx, cy, ch))
         {
-            platform_fill_rect(make_rect(std::round(cx), cy, s(ui, CARET_WIDTH), ch), COLOR_CARET);
+            platform_fill_rect(make_rect(std::round(cx), cy, s(ui, CARET_WIDTH), ch),
+                               palette.caret);
             platform_set_ime_position(cx, cy);
         }
     }
@@ -2304,6 +2307,7 @@ static void draw_command_icon(Command command, Rect rect, Color color, float sca
         case Command::STYLE_CODE:
         case Command::INSERT_LINK:
         case Command::INSERT_PICTURE:
+        case Command::DARK_PAGE:
             return;
         case Command::NEW:
         case Command::OPEN:

@@ -4,9 +4,6 @@
 #include <cctype>
 #include <cstdio>
 
-// Space after a block when read, in points (the look only).
-constexpr float BLOCK_SPACE_POINTS = 8.0f;
-
 // Blocks of the same kind written next to each other (docs/design.md, section 10.6).
 enum class Group
 {
@@ -304,7 +301,7 @@ void markdown_read(const std::string& text, Fragment& out)
         if (!continues && format.style != Style::HEADING_1 && format.style != Style::HEADING_2 &&
             format.style != Style::HEADING_3)
         {
-            format.space_after = std::max(format.space_after, BLOCK_SPACE_POINTS);
+            format.space_after = std::max(format.space_after, MARKDOWN_BLOCK_SPACE);
         }
     }
 

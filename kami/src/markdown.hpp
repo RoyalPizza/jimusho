@@ -8,6 +8,9 @@
 // Markdown, Kami's own reader and writer (docs/design.md, section 10.6). Portable code.
 // Text is UTF-8 with '\n' line endings (text_file does encodings and line endings).
 
+// Space after each block when Markdown is shown, in points (the look only; never written).
+constexpr float MARKDOWN_BLOCK_SPACE = 8.0f;
+
 // Reads Markdown into paragraphs. Pictures get their path and alternative text only; the app
 // loads their bytes. Each paragraph remembers the text it came from, so unchanged paragraphs
 // are written back exactly.

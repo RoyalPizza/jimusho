@@ -52,6 +52,7 @@ enum class Command
     STYLE_CODE,
     INSERT_LINK,
     INSERT_PICTURE,
+    DARK_PAGE,
     INDENT_MORE,
     INDENT_LESS,
     SPACING_1,
@@ -150,6 +151,8 @@ struct View
     float scroll_x = 0.0f;
     float scroll_y = 0.0f;
 
+    bool dark = true;              // the dark page (View > Dark page), the default
+    bool laid_dark = false;        // the page the entries' colours were laid out for
     float pixels_per_point = 1.0f; // what the entries were laid out at
     float text_width = 0.0f;       // pixels between the margins
 
