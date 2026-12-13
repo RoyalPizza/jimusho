@@ -38,3 +38,6 @@ over this file and the standards.
 
 ## Working here
 - Only commit when the owner asks.
+- `python tools/install.py` builds every app in release and installs it for this user:
+  `%LOCALAPPDATA%\Programs\Jimusho` (on the user's PATH) and Start Menu shortcuts. Add new
+  apps to its `APPS` list.
