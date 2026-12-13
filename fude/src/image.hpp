@@ -12,6 +12,7 @@
 constexpr uint32_t PIXEL_TRANSPARENT = 0x00000000;
 constexpr uint32_t PIXEL_WHITE = 0xFFFFFFFF;
 constexpr uint32_t PIXEL_BLACK = 0xFF000000;
+constexpr uint32_t PIXEL_CYAN = 0xFF00FFFF;
 
 struct Point
 {

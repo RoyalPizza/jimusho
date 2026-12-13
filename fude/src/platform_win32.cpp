@@ -219,7 +219,7 @@ static bool decode_from_memory(const uint8_t* data, size_t size, Image& image);
 static bool read_dib(HANDLE memory, Image& image);
 static HGLOBAL make_dib_on_white(const Image& image);
 static HGLOBAL make_global(const void* data, size_t size);
-static void flatten_on_white(const Image& image, std::vector<uint8_t>& bgr, UINT& stride);
+static void flatten_on_black(const Image& image, std::vector<uint8_t>& bgr, UINT& stride);
 static ImageFormat format_from_container(const GUID& container);
 static bool format_from_path(const std::wstring& path, ImageFormat& format);
 static D2D1_COLOR_F to_d2d_color(Color color);
@@ -2473,7 +2473,7 @@ static bool encode_frame(IWICBitmapEncoder* encoder, const Image& image, ImageFo
     if (SUCCEEDED(hr) && flatten)
     {
         UINT flat_stride = 0;
-        flatten_on_white(image, flat, flat_stride);
+        flatten_on_black(image, flat, flat_stride);
         hr = wic_factory->CreateBitmapFromMemory(width, height, GUID_WICPixelFormat24bppBGR,
                                                  flat_stride, (UINT)flat.size(), flat.data(),
                                                  &bitmap);
@@ -2710,7 +2710,7 @@ static HGLOBAL make_dib_on_white(const Image& image)
 {
     std::vector<uint8_t> bgr;
     UINT stride = 0;
-    flatten_on_white(image, bgr, stride);
+    flatten_on_black(image, bgr, stride);
 
     BITMAPINFOHEADER header = {};
     header.biSize = sizeof(header);
@@ -2750,8 +2750,9 @@ static HGLOBAL make_global(const void* data, size_t size)
     return memory;
 }
 
-// 24-bit BGR rows (padded to 4 bytes) with transparency blended onto white.
-static void flatten_on_white(const Image& image, std::vector<uint8_t>& bgr, UINT& stride)
+// 24-bit BGR rows (padded to 4 bytes) with transparency blended onto black, the default
+// background (so erased spots on a black image stay black in a JPEG).
+static void flatten_on_black(const Image& image, std::vector<uint8_t>& bgr, UINT& stride)
 {
     stride = ((UINT)image.width * 3 + 3) & ~3u;
     bgr.assign((size_t)stride * (size_t)image.height, 0);
@@ -2761,7 +2762,7 @@ static void flatten_on_white(const Image& image, std::vector<uint8_t>& bgr, UINT
         for (int x = 0; x < image.width; x++)
         {
             uint32_t pixel =
-                pixel_over(PIXEL_WHITE, image.pixels[(size_t)y * image.width + x], 255);
+                pixel_over(PIXEL_BLACK, image.pixels[(size_t)y * image.width + x], 255);
             row[x * 3 + 0] = pixel_b(pixel);
             row[x * 3 + 1] = pixel_g(pixel);
             row[x * 3 + 2] = pixel_r(pixel);

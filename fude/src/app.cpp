@@ -743,7 +743,8 @@ static void new_image(App& app, int width, int height, bool transparent)
     {
         return;
     }
-    if (!document_new(app.document, width, height, transparent ? PIXEL_TRANSPARENT : PIXEL_WHITE))
+    // A new image is black (the owner's default), or transparent if asked.
+    if (!document_new(app.document, width, height, transparent ? PIXEL_TRANSPARENT : PIXEL_BLACK))
     {
         app_show_message(app, "There isn't enough memory for an image that big.");
         return;

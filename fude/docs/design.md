@@ -372,8 +372,8 @@ Escape cancels what's in progress.
 6. **Highlighter** `[H]`: a flat, wide, 40% opacity stroke with smooth edges. The
    screenshot tool: drag over a line of text.
 7. **Eraser** `[E]`: paints transparency, size and opacity like the brush. Saving to a format
-   without transparency (JPEG, BMP) turns transparent pixels white, so on a white image it
-   behaves like Paint's eraser. Right-drag erases only pixels of colour 1 (Paint's colour
+   without transparency (JPEG, BMP) turns transparent pixels black, so on the default black
+   image it behaves like Paint's eraser. Right-drag erases only pixels of colour 1 (Paint's colour
    eraser, which some people rely on).
 8. **Fill** `[G]`: flood fill with colour 1 (right-click: colour 2) over connected pixels
    within the tolerance (0–100%, default 10%: enough to fill anti-aliased edges cleanly).
@@ -454,8 +454,9 @@ Alt alone opens the File menu, and Alt+letter opens a menu, as in any Windows ap
   before overwriting, so the original isn't silently degraded.
 - **Metadata** (EXIF, GPS location, camera). Dropped on save. Good for privacy, and stated
   in Fude's docs.
-- **Saving transparency to JPEG/BMP.** Transparent areas become white. No question asked:
-  it's what Paint does, and the PNG choice is right there.
+- **Saving transparency to JPEG/BMP.** Transparent areas become black (white before
+  2026-12-13, when the default image turned black). No question asked: the PNG choice is
+  right there. Copying to the clipboard does the same.
 - **Saving GIF.** 256 colours, a palette WIC builds from the image; one transparent colour
   if the image has transparency.
 - **Re-saving a JPEG.** Uses the Quality box (default 90). Repeated saves lose a little each
@@ -512,7 +513,8 @@ The cost is that we write a rasterizer. It's a known, bounded piece of work (sec
   unchanged. It's also what WIC hands over and takes for PNG.
 - `struct Image { int width; int height; std::vector<uint32_t> pixels; }`, rows top to
   bottom, no padding.
-- A new image is 1280 × 720, opaque white. File > New asks for the size, with the clipboard
+- A new image is 1280 × 720, opaque black (the owner's default, changed from white on
+  2026-12-13; cyan foreground, black background colour). File > New asks for the size, with the clipboard
   image's size pre-filled if there is one.
 - **Document**: the pixels (one `Image`), the object list, file path, file format, JPEG
   quality, modified flag, undo history, pixel selection, selected object.

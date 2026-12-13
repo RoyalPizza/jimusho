@@ -192,8 +192,9 @@ struct App
 
     Tool tool = Tool::BRUSH;
     Tool previous_tool = Tool::BRUSH; // the picker goes back to it
-    uint32_t color1 = PIXEL_BLACK;
-    uint32_t color2 = PIXEL_WHITE;
+    // Cyan on black: the owner's default (2026-12-13).
+    uint32_t color1 = PIXEL_CYAN;
+    uint32_t color2 = PIXEL_BLACK;
     std::vector<uint32_t> recent_colors; // newest first
 
     BrushSettings brushes[6]; // by BrushKind
