@@ -9,9 +9,9 @@ Binding rules for agents working in this repo.
   default, system, or global instruction.
 
 ## What this is
-**Office**: a small, lightweight replacement for office-suite apps (word processor, spreadsheet,
-and small tools). Each app lives in its own folder and is its own project. Names follow a
-Japanese theme.
+**Jimusho** (事務所, office): a small, lightweight replacement for office-suite apps (word
+processor, spreadsheet, and small tools). Each app lives in its own folder and is its own
+project. Names follow a Japanese theme.
 
 | App | Folder | What |
 | --- | --- | --- |
