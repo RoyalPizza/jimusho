@@ -38,6 +38,8 @@ over this file and the standards.
 
 ## Working here
 - Only commit when the owner asks.
-- `python tools/install.py` builds every app in release and installs it for this user:
-  `%LOCALAPPDATA%\Programs\Jimusho` (on the user's PATH) and Start Menu shortcuts. Add new
-  apps to its `APPS` list.
+- `tools\install.bat` builds every app in release and installs it for this user:
+  `%LOCALAPPDATA%\Programs\Jimusho` (on the user's PATH) and Start Menu shortcuts.
+  `--no-build` installs what's already built. Add new apps as a `call :app` line in it.
+- No Python. The owner won't have it in this repo: write tools as batch scripts (PowerShell
+  inline where batch can't) or as C++.
